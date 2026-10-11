@@ -1,27 +1,46 @@
 #include "bemt/driver/bemtDriver.h"
 
-#include <iostream>
 #include <utility>
 
 namespace bemt
 {
 
-Driver::Driver(PolarInterpolator polar_interpolator)
-    : _polar_interpolator(std::move(polar_interpolator))
+Driver::Driver(PolarInterpolator polar_interpolator, Config cfg)
+    : _polar_interpolator(std::move(polar_interpolator)),
+      _cfg(std::move(cfg)),
+      _freestream(
+          _cfg.freestream.minf,
+          _cfg.freestream.aoa,
+          _cfg.freestream.Omega
+      ),
+      _geom_oper(
+          _cfg.geometry.radius_vect,
+          _cfg.geometry.chords_vect,
+          _cfg.geometry.twists_vect,
+          _cfg.geometry.radius_hub,
+          _cfg.geometry.radius_tip,
+          _cfg.geometry.collective_pitch,
+          _cfg.geometry.n_elements
+      ),
+      _geometry(),
+      _solver(
+          _freestream,
+          _geometry,
+          _cfg.solver.max_iter,
+          _cfg.solver.tol
+      )
 {
+    initialize();
+}
+
+void Driver::initialize()
+{
+    _geometry = _geom_oper.compute_geometry();
 }
 
 void Driver::run()
 {
-    double Re = 1.0e6;
-    double alpha = 5.0;
-
-    auto [cl, cd] = _polar_interpolator(Re, alpha);
-
-    std::cout << "Re = " << Re << std::endl;
-    std::cout << "Alpha = " << alpha << std::endl;
-    std::cout << "Cl = " << cl << std::endl;
-    std::cout << "Cd = " << cd << std::endl;
+    _solver.solve();
 }
 
-}
+} // namespace bemt

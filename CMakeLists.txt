@@ -19,6 +19,7 @@ add_library(bemt_core
     src/driver/bemtConfig.cpp
 
     src/geometry/bemtGeometry.cpp
+    src/geometry/bemtGeometryOperator.cpp
 
     src/physics/bemtFreestream.cpp
     src/physics/bemtPolar.cpp

@@ -14,9 +14,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 
 dependencies = [
-    "numpy"
+    "numpy",
+    "scipy"
 ]
-
 
 [project.optional-dependencies]
 test = [
