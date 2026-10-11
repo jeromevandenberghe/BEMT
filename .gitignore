@@ -1,0 +1,37 @@
+# Build
+build/
+_build/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+Makefile
+
+# C/C++
+*.o
+*.a
+*.so
+*.dylib
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+bemt_env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Temporary
+*.swp
+*.tmp

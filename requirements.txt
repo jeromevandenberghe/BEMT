@@ -1,0 +1,8 @@
+numpy
+scipy
+matplotlib
+pybind11
+scikit-build-core
+cmake
+ninja
+pytest
