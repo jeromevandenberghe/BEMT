@@ -4,6 +4,7 @@ from ._bemt import (
     GeomConfig,
     FreestreamConfig,
     SolverConfig,
+    PolarConfig,
 )
 
 from .config_parser import parse_config

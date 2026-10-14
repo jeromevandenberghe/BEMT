@@ -21,6 +21,14 @@ struct GeomConfig
     std::size_t n_blades = 2;
 };
 
+struct PolarConfig
+{
+    std::vector<double> Re_vect;
+    std::vector<double> alpha_vect;
+    std::vector<double> cl_matrix;
+    std::vector<double> cd_matrix;
+};
+
 struct FreestreamConfig
 {
     double vinf = 0.0;
@@ -39,6 +47,7 @@ struct Config
 {
     FreestreamConfig freestream;
     GeomConfig geometry;
+    PolarConfig polars;
     SolverConfig solver;
 };
 

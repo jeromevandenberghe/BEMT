@@ -39,6 +39,15 @@ PYBIND11_MODULE(_bemt, m)
         .def(py::init<>())
         .def_readwrite("max_iter", &bemt::SolverConfig::max_iter)
         .def_readwrite("tol", &bemt::SolverConfig::tol);
+    
+    // Polar configuration
+
+    py::class_<bemt::PolarConfig>(m, "PolarConfig")
+        .def(py::init<>())
+        .def_readwrite("Re_vect", &bemt::PolarConfig::Re_vect)
+        .def_readwrite("alpha_vect", &bemt::PolarConfig::alpha_vect)
+        .def_readwrite("cl_matrix", &bemt::PolarConfig::cl_matrix)
+        .def_readwrite("cd_matrix", &bemt::PolarConfig::cd_matrix);
 
 
     // Global configuration
@@ -47,12 +56,13 @@ PYBIND11_MODULE(_bemt, m)
         .def(py::init<>())
         .def_readwrite("freestream", &bemt::Config::freestream)
         .def_readwrite("geometry", &bemt::Config::geometry)
-        .def_readwrite("solver", &bemt::Config::solver);
+        .def_readwrite("solver", &bemt::Config::solver)
+        .def_readwrite("polars", &bemt::Config::polars);
 
     // Driver
     
     py::class_<bemt::Driver>(m, "Driver")
-        .def(py::init<bemt::PolarInterpolator, bemt::Config>())
+        .def(py::init<bemt::Config>())
         .def("run", &bemt::Driver::run)
         .def("get_thrust", &bemt::Driver::get_thrust)
         .def("get_torque", &bemt::Driver::get_torque)

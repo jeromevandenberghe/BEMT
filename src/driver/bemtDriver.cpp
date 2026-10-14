@@ -5,9 +5,8 @@
 namespace bemt
 {
 
-Driver::Driver(PolarInterpolator polar_interpolator, Config cfg)
-    : _polar_interpolator(std::move(polar_interpolator)),
-      _cfg(std::move(cfg)),
+Driver::Driver(Config cfg)
+    : _cfg(std::move(cfg)),
       _freestream(
         _cfg.freestream.aoa,
         _cfg.freestream.vinf,
@@ -25,8 +24,14 @@ Driver::Driver(PolarInterpolator polar_interpolator, Config cfg)
           _cfg.geometry.n_blades
       ),
       _geometry(),
+      _polar(
+          _cfg.polars.Re_vect,
+          _cfg.polars.alpha_vect,
+          _cfg.polars.cl_matrix,
+          _cfg.polars.cd_matrix
+      ),
       _solver(
-          _polar_interpolator,
+          _polar,
           _freestream,
           _geometry,
           _cfg.solver.max_iter,

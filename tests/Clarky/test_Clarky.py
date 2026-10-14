@@ -38,7 +38,7 @@ twists_vect = np.deg2rad([
 ])
 
 collective_pitch = 0.0
-n_elements = 100
+n_elements = 200
 
 
 # Mesh generation
@@ -51,13 +51,9 @@ r, chord, twist = bemt.generate_bemt_mesh(
 )
 
 
-# Polar interpolation
+# Polar data
 
-def polar_interpolator(Re, alpha):
-
-    cl, cd = clarkypolarsRe(alpha, Re)
-
-    return float(cl), float(cd)
+Re_vect, alpha_vect, cl_matrix, cd_matrix = clarkypolarsRe()
 
 
 # Configuration
@@ -73,6 +69,13 @@ pycfg = {
         "collective_pitch": collective_pitch,
         "n_elements": n_elements,
         "n_blades": n_blades,
+    },
+
+    "polars": {
+    "Re_vect": Re_vect.tolist(),
+    "alpha_vect": alpha_vect.tolist(),
+    "cl_matrix": cl_matrix.ravel(order="C").tolist(),
+    "cd_matrix": cd_matrix.ravel(order="C").tolist(),
     },
 
     "freestream": {
@@ -94,16 +97,9 @@ cfg = bemt.parse_config(pycfg)
 
 # Driver
 
-t1 = time.time()
-
-driver = bemt.Driver(polar_interpolator, cfg)
+driver = bemt.Driver(cfg)
 
 driver.run()
-
-t2 = time.time()
-
-print("BEMT time: ", t2 - t1)
-
 
 # Reference results from previous BEMT
 
@@ -198,14 +194,6 @@ print("\nNew BEMT results:")
 print(f"Thrust: {T:.6f} N")
 print(f"Power: {P:.6f} W")
 print(f"Efficiency: {eta:.6f}")
-
-
-# Relative errors on global performance
-
-print("\nRelative errors:")
-print(f"Thrust: {100.0 * (T - T_ref) / T_ref:.4f} %")
-print(f"Power: {100.0 * (P - P_ref) / P_ref:.4f} %")
-print(f"Efficiency: {100.0 * (eta - eta_ref) / eta_ref:.4f} %")
 
 
 # Radial distributions

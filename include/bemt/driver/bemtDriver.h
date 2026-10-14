@@ -7,20 +7,17 @@
 #include "bemt/geometry/bemtGeometry.h"
 #include "bemt/physics/bemtFreestream.h"
 #include "bemt/solver/bemtSolver.h"
-
-#include <functional>
-#include <utility>
+#include "bemt/physics/bemtPolar.h"
 
 namespace bemt
 {
 
-using PolarInterpolator = std::function<std::pair<double, double>(double, double)>;
 
 class Driver
 {
 public:
 
-    Driver(PolarInterpolator polar_interpolator, Config cfg);
+    Driver(Config cfg);
     void initialize();
     void run();
     
@@ -32,9 +29,6 @@ public:
     const std::vector<double>& get_dT() const {return _solver.get_dT();}
     const std::vector<double>& get_dC() const {return _solver.get_dC();}
 
-private:
-
-    PolarInterpolator _polar_interpolator;
 
 protected:
 
@@ -42,6 +36,7 @@ protected:
     Freestream _freestream;
     GeometryOperator _geom_oper;
     Geometry _geometry;
+    Polar _polar;
     Solver _solver;
 
 };

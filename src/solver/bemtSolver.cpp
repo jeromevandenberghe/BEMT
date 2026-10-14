@@ -8,7 +8,7 @@
 namespace bemt
 {
 
-Solver::Solver(PolarInterpolator polar_interpolator,
+Solver::Solver(const Polar& polar,
                const Freestream& freestream,
                const Geometry& geometry,
                std::size_t max_iter,
@@ -20,11 +20,8 @@ Solver::Solver(PolarInterpolator polar_interpolator,
       _thrust(0.0),
       _torque(0.0),
       _power(0.0),
-      _polar_interpolator(std::move(polar_interpolator))
+      _polar(polar)
 {
-    if (!_polar_interpolator)
-        throw std::invalid_argument("BEMT Solver: invalid polar interpolator");
-
     if (_max_iter == 0 || !(_tol > 0.0) || !std::isfinite(_tol))
         throw std::invalid_argument("BEMT Solver: invalid convergence parameters");
 }
@@ -48,9 +45,9 @@ void Solver::solve()
     // Geometrical parameters:
     std::size_t n_elements = _geometry.get_n_elements();
     std::size_t n_blades = _geometry.get_n_blades();
-    std::vector<double> radius_vect = _geometry.get_radius_vect();
-    std::vector<double> chords_vect = _geometry.get_chords_vect();
-    std::vector<double> twists_vect = _geometry.get_twists_vect();
+    const std::vector<double>& radius_vect = _geometry.get_radius_vect();
+    const std::vector<double>& chords_vect = _geometry.get_chords_vect();
+    const std::vector<double>& twists_vect = _geometry.get_twists_vect();
     double collective_pitch = _geometry.get_collective_pitch();
     double radius_hub = _geometry.get_radius_hub();
     double radius_tip = _geometry.get_radius_tip();
@@ -65,21 +62,6 @@ void Solver::solve()
 
     // Assumption: the elements are equidistant and radius_vect contains their centers
     double dr = (radius_tip - radius_hub) / static_cast<double>(n_elements);
-
-    for (std::size_t i = 0; i < n_elements; i++)
-    {
-        if (!(radius_vect[i] > 0.0) ||
-            !(radius_vect[i] > radius_hub) ||
-            !(radius_vect[i] < radius_tip) ||
-            !(chords_vect[i] > 0.0) ||
-            !std::isfinite(radius_vect[i]) ||
-            !std::isfinite(chords_vect[i]) ||
-            !std::isfinite(twists_vect[i]))
-            throw std::runtime_error("BEMT Solver: invalid blade element geometry");
-
-        double expected_radius = radius_hub + (static_cast<double>(i) + 0.5) * dr;
-
-    }
 
     // Freestream parameters:
     double rho = _freestream.get_density();
@@ -114,8 +96,26 @@ void Solver::solve()
     _torque = 0.0;
     _power = 0.0;
 
+    // Constant parameters:
+    const double pi = 3.141592653589793;
+    const double rho_mu = rho / mu;
+    const double half_rho_dr = 0.5 * rho * dr;
+    const double mass_flow_coeff = 2.0 * pi * dr * rho;
+    const double n_blades_double = static_cast<double>(n_blades);
+
     for (std::size_t i = 0; i < n_elements; i++)
     {
+        // Blade element parameters:
+        double radius = radius_vect[i];
+        double chord = chords_vect[i];
+        double twist = twists_vect[i];
+
+        double Omega_r = Omega * radius;
+        double reynolds_coeff = rho_mu * chord;
+        double lift_drag_coeff = half_rho_dr * chord;
+        double mass_flow_coeff_i = mass_flow_coeff * radius;
+        double pitch_angle = collective_pitch + twist - pi / 2.0;
+
         double va3_residual = 1000.0;
         double vu2plus_residual = 1000.0;
 
@@ -131,46 +131,49 @@ void Solver::solve()
         while (iter < _max_iter && (va3_residual > _tol || vu2plus_residual > _tol))
         {
             // Velocity components at the disk:
-            va2[i] = (vinf + va3[i]) / 2.0;
+            va2[i] = 0.5 * (vinf + va3[i]);
             wa2[i] = va2[i];
-            vu2[i] = vu2plus[i] / 2.0;
-            wu2[i] = vu2[i] - Omega * radius_vect[i];
+            vu2[i] = 0.5 * vu2plus[i];
+            wu2[i] = vu2[i] - Omega_r;
 
             // Local mass flow from the axial velocity:
-            dm_dot[i] = 2.0 * 3.141592653589793 * radius_vect[i] * dr * rho * va2[i];
+            dm_dot[i] = mass_flow_coeff_i * va2[i];
+
+            if (!(dm_dot[i] > 0.0) || !std::isfinite(dm_dot[i]))
+                throw std::runtime_error("BEMT Solver: invalid mass flow at element " + std::to_string(i));
 
             // Velocity magnitude from the relative flow velocities:
             w2[i] = sqrt(wa2[i] * wa2[i] + wu2[i] * wu2[i]);
             beta2[i] = atan2(wu2[i], wa2[i]);
 
             // Local angle of attack and Reynolds:
-            aoa_section[i] = collective_pitch + twists_vect[i] - (3.141592653589793 / 2.0 + beta2[i]);
-
-            Re_section[i] = rho * w2[i] * chords_vect[i] / mu;
+            aoa_section[i] = pitch_angle - beta2[i];
+            Re_section[i] = reynolds_coeff * w2[i];
 
             // Lift and drag coefficients from the polars, then converted in force contributions:
-            auto [cl, cd] = _polar_interpolator(Re_section[i], aoa_section[i]);
-
+            auto [cl, cd] = _polar.interpolate(Re_section[i], aoa_section[i]);
 
             if (!std::isfinite(cl) || !std::isfinite(cd))
                 throw std::runtime_error("BEMT Solver: invalid polar coefficients");
 
-            dL[i] = cl * chords_vect[i] * 0.5 * rho * w2[i] * w2[i] * dr;
-            dD[i] = cd * chords_vect[i] * 0.5 * rho * w2[i] * w2[i] * dr;
+            double dynamic_coeff = lift_drag_coeff * w2[i] * w2[i];
 
+            dL[i] = cl * dynamic_coeff;
+            dD[i] = cd * dynamic_coeff;
 
             // Thrust and torque contributions:
-            dT[i] = -static_cast<double>(n_blades) * (dL[i] * sin(beta2[i]) + dD[i] * cos(beta2[i]));
-            dC[i] = radius_vect[i] * n_blades *
-                    (dL[i] * cos(beta2[i]) - dD[i] * sin(beta2[i]));
+            double sin_beta = sin(beta2[i]);
+            double cos_beta = cos(beta2[i]);
+
+            dT[i] = -n_blades_double * (dL[i] * sin_beta + dD[i] * cos_beta);
+            dC[i] = radius * n_blades_double * (dL[i] * cos_beta - dD[i] * sin_beta);
 
             double dFa = dT[i];
-            double dFu = dC[i] / radius_vect[i];
+            double dFu = dC[i] / radius;
 
             // Absolute velocity components update:
             va3_update = vinf + dFa / dm_dot[i];
             vu2plus_update = dFu / dm_dot[i];
-
 
             if (!std::isfinite(va3_update) || !std::isfinite(vu2plus_update))
                 throw std::runtime_error("BEMT Solver: invalid velocity update at element " + std::to_string(i) + " iteration " + std::to_string(iter));
@@ -194,6 +197,36 @@ void Solver::solve()
 
             throw std::runtime_error("BEMT Solver: maximum iterations reached");
         }
+
+        // Recompute the aerodynamic quantities at the converged velocities:
+        va2[i] = 0.5 * (vinf + va3[i]);
+        wa2[i] = va2[i];
+        vu2[i] = 0.5 * vu2plus[i];
+        wu2[i] = vu2[i] - Omega_r;
+
+        dm_dot[i] = mass_flow_coeff_i * va2[i];
+
+        w2[i] = sqrt(wa2[i] * wa2[i] + wu2[i] * wu2[i]);
+        beta2[i] = atan2(wu2[i], wa2[i]);
+
+        aoa_section[i] = pitch_angle - beta2[i];
+        Re_section[i] = reynolds_coeff * w2[i];
+
+        auto [cl, cd] = _polar.interpolate(Re_section[i], aoa_section[i]);
+
+        if (!std::isfinite(cl) || !std::isfinite(cd))
+            throw std::runtime_error("BEMT Solver: invalid polar coefficients");
+
+        double dynamic_coeff = lift_drag_coeff * w2[i] * w2[i];
+
+        dL[i] = cl * dynamic_coeff;
+        dD[i] = cd * dynamic_coeff;
+
+        double sin_beta = sin(beta2[i]);
+        double cos_beta = cos(beta2[i]);
+
+        dT[i] = -n_blades_double * (dL[i] * sin_beta + dD[i] * cos_beta);
+        dC[i] = radius * n_blades_double * (dL[i] * cos_beta - dD[i] * sin_beta);
     }
 
     post();
@@ -213,11 +246,6 @@ void Solver::post()
 
     _power = _torque * _freestream.get_Omega();
 
-    std::cout << std::endl;
-    std::cout << "BEMT results:" << std::endl;
-    std::cout << "Thrust: " << _thrust << " N" << std::endl;
-    std::cout << "Torque: " << _torque << " Nm" << std::endl;
-    std::cout << "Power: " << _power << " W" << std::endl;
 }
 
 } // namespace bemt

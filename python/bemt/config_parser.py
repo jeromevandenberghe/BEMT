@@ -23,5 +23,6 @@ def parse_config(pycfg):
     fill_cpp_struct(pycfg.get("solver", {}), cppcfg.solver)
     fill_cpp_struct(pycfg.get("freestream", {}), cppcfg.freestream)
     fill_cpp_struct(pycfg.get("geometry", {}), cppcfg.geometry)
+    fill_cpp_struct(pycfg.get("polars", {}), cppcfg.polars)
 
     return cppcfg

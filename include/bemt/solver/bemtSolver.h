@@ -3,16 +3,13 @@
 
 #include "bemt/geometry/bemtGeometry.h"
 #include "bemt/physics/bemtFreestream.h"
+#include "bemt/physics/bemtPolar.h"
 
 #include <cstddef>
 #include <vector>
-#include <functional>
-#include <utility>
 
 namespace bemt
 {
-
-using PolarInterpolator = std::function<std::pair<double, double>(double, double)>;
 
 class Solver
 {
@@ -46,25 +43,25 @@ protected:
 
 public:
 
-    Solver(PolarInterpolator polar_interpolator,
-           const Freestream& freestream,
-           const Geometry& geometry,
-           std::size_t max_iter,
-           double tol);
+    Solver(const Polar& polar,
+       const Freestream& freestream,
+       const Geometry& geometry,
+       std::size_t max_iter,
+       double tol);
 
     void solve();
 
     void post();
 
-    double get_thrust() const { return _thrust; }
-    double get_torque() const { return _torque; }
-    double get_power() const { return _power; }
+    double get_thrust() const {return _thrust;}
+    double get_torque() const {return _torque;}
+    double get_power() const {return _power;}
     const std::vector<double>& get_dT() const {return dT;}
     const std::vector<double>& get_dC() const {return dC;}
 
 private:
 
-    PolarInterpolator _polar_interpolator;
+    const Polar& _polar;
 
 };
 

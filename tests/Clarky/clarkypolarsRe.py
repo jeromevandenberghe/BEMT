@@ -45,28 +45,52 @@ ULiege - Aeroelasticity and Experimental Aerodynamics - Design of Turbomachines
 MIT License
 """
 
+# from mat4py import loadmat
+# from scipy.interpolate import RegularGridInterpolator
+# import numpy as np
+# import matplotlib.pyplot as plt
+# import os
+
+# thisdir = os.path.dirname(os.path.abspath(__file__))
+# def clarkypolarsRe(aoa, re):
+#     POLAR_DATA_FILE = f"{thisdir}/clarkypolars.mat"
+
+#     # Load hard-coded polarData
+#     tmp = loadmat(POLAR_DATA_FILE)
+#     polarData = tmp['polarData']
+
+#     aoa = np.arctan2(np.sin(aoa), np.cos(aoa))
+
+#     # 2D interpolation
+#     cl_interpolator = RegularGridInterpolator((np.array(polarData['aoa'])[:, 0], np.array(polarData['reynolds'])), np.array(polarData['cl']), bounds_error=False, fill_value=None)
+#     cd_interpolator = RegularGridInterpolator((np.array(polarData['aoa'])[:, 0], np.array(polarData['reynolds'])), np.array(polarData['cd']), bounds_error=False, fill_value=None)
+
+#     cl = cl_interpolator((aoa, re))
+#     cd = cd_interpolator((aoa, re))
+
+#     return cl, cd
+
 from mat4py import loadmat
-from scipy.interpolate import RegularGridInterpolator
 import numpy as np
-import matplotlib.pyplot as plt
 import os
 
 thisdir = os.path.dirname(os.path.abspath(__file__))
-def clarkypolarsRe(aoa, re):
+
+def clarkypolarsRe():
+
     POLAR_DATA_FILE = f"{thisdir}/clarkypolars.mat"
 
-    # Load hard-coded polarData
+    # Load polar data
     tmp = loadmat(POLAR_DATA_FILE)
     polarData = tmp['polarData']
 
-    aoa = np.arctan2(np.sin(aoa), np.cos(aoa))
+    # Reynolds and angle of attack vectors
+    Re_vect = np.array(polarData['reynolds'])
+    alpha_vect = np.array(polarData['aoa'])[:, 0]
 
-    # 2D interpolation
-    cl_interpolator = RegularGridInterpolator((np.array(polarData['aoa'])[:, 0], np.array(polarData['reynolds'])), np.array(polarData['cl']), bounds_error=False, fill_value=None)
-    cd_interpolator = RegularGridInterpolator((np.array(polarData['aoa'])[:, 0], np.array(polarData['reynolds'])), np.array(polarData['cd']), bounds_error=False, fill_value=None)
+    # Lift and drag coefficient matrices
+    cl_matrix = np.array(polarData['cl']).T
+    cd_matrix = np.array(polarData['cd']).T
 
-    cl = cl_interpolator((aoa, re))
-    cd = cd_interpolator((aoa, re))
-
-    return cl, cd
+    return Re_vect, alpha_vect, cl_matrix, cd_matrix
 
