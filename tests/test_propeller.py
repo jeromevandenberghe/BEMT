@@ -11,7 +11,7 @@ radius_vect = np.array([0.2, 0.5, 0.8, 1.0])
 
 chords_vect = np.array([0.15, 0.13, 0.10, 0.06])
 
-twists_vect = np.array([35.0, 25.0, 15.0, 10.0])
+twists_vect = np.deg2rad([35.0, 25.0, 15.0, 10.0])
 
 n_elements = 50
 
@@ -30,11 +30,10 @@ r, chord, twist = bemt.generate_bemt_mesh(
 
 def polar_interpolator(Re, alpha):
 
-    cl = 0.1 * alpha
-    cd = 0.01 + 0.001 * alpha**2
+    cl = 2.0 * np.pi * alpha
+    cd = 0.01 + 0.01 * alpha**2
 
     return cl, cd
-
 
 # Configuration
 
@@ -48,6 +47,7 @@ pycfg = {
         "radius_tip": 1.0,
         "collective_pitch": 0.0,
         "n_elements": n_elements,
+        "n_blades": 2,
     },
 
     "freestream": {

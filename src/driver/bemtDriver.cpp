@@ -9,10 +9,11 @@ Driver::Driver(PolarInterpolator polar_interpolator, Config cfg)
     : _polar_interpolator(std::move(polar_interpolator)),
       _cfg(std::move(cfg)),
       _freestream(
-          _cfg.freestream.minf,
-          _cfg.freestream.aoa,
-          _cfg.freestream.Omega
-      ),
+        _cfg.freestream.aoa,
+        _cfg.freestream.vinf,
+        _cfg.freestream.altitude,
+        _cfg.freestream.Omega
+    ),
       _geom_oper(
           _cfg.geometry.radius_vect,
           _cfg.geometry.chords_vect,
@@ -20,10 +21,12 @@ Driver::Driver(PolarInterpolator polar_interpolator, Config cfg)
           _cfg.geometry.radius_hub,
           _cfg.geometry.radius_tip,
           _cfg.geometry.collective_pitch,
-          _cfg.geometry.n_elements
+          _cfg.geometry.n_elements,
+          _cfg.geometry.n_blades
       ),
       _geometry(),
       _solver(
+          _polar_interpolator,
           _freestream,
           _geometry,
           _cfg.solver.max_iter,

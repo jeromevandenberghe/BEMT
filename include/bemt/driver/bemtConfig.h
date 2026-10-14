@@ -18,11 +18,12 @@ struct GeomConfig
     double collective_pitch = 0.0;
 
     std::size_t n_elements = 50;
+    std::size_t n_blades = 2;
 };
 
 struct FreestreamConfig
 {
-    double minf = 0.0;
+    double vinf = 0.0;
     double altitude = 0.0;
     double Omega = 0.0;
     double aoa = 0.0;

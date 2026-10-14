@@ -6,3 +6,4 @@ scikit-build-core
 cmake
 ninja
 pytest
+mat4py

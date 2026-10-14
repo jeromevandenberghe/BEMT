@@ -23,7 +23,14 @@ public:
     Driver(PolarInterpolator polar_interpolator, Config cfg);
     void initialize();
     void run();
-    // ADD THE GETTERS 
+    
+    // Getters
+    double get_thrust() const {return _solver.get_thrust();}
+    double get_torque() const {return _solver.get_torque();}
+    double get_power() const {return _solver.get_power();}
+
+    const std::vector<double>& get_dT() const {return _solver.get_dT();}
+    const std::vector<double>& get_dC() const {return _solver.get_dC();}
 
 private:
 

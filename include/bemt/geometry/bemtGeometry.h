@@ -19,20 +19,17 @@ public:
     double radius_tip = 0.0;
     double collective_pitch = 0.0;
     std::size_t n_elements = 0;
+    std::size_t n_blades = 0;
 
-    double* get_radius_vect() {return radius_vect.data();}
-    const double* get_radius_vect() const {return radius_vect.data();}
-
-    double* get_chords_vect() {return chords_vect.data();}
-    const double* get_chords_vect() const {return chords_vect.data();}
-
-    double* get_twists_vect() {return twists_vect.data();}
-    const double* get_twists_vect() const {return twists_vect.data();}
+    const std::vector<double>& get_radius_vect() const {return radius_vect;}
+    const std::vector<double>& get_chords_vect() const {return chords_vect;}
+    const std::vector<double>& get_twists_vect() const {return twists_vect;}
 
     double get_radius_hub() const {return radius_hub;}
     double get_radius_tip() const {return radius_tip;}
     double get_collective_pitch() const {return collective_pitch;}
     std::size_t get_n_elements() const {return n_elements;}
+    std::size_t get_n_blades() const {return n_blades;}
 
 };
 

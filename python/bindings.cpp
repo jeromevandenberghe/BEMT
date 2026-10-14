@@ -21,13 +21,14 @@ PYBIND11_MODULE(_bemt, m)
         .def_readwrite("radius_hub", &bemt::GeomConfig::radius_hub)
         .def_readwrite("radius_tip", &bemt::GeomConfig::radius_tip)
         .def_readwrite("collective_pitch", &bemt::GeomConfig::collective_pitch)
-        .def_readwrite("n_elements", &bemt::GeomConfig::n_elements);
+        .def_readwrite("n_elements", &bemt::GeomConfig::n_elements)
+        .def_readwrite("n_blades", &bemt::GeomConfig::n_blades);
 
     // Freestream configuration
 
     py::class_<bemt::FreestreamConfig>(m, "FreestreamConfig")
         .def(py::init<>())
-        .def_readwrite("minf", &bemt::FreestreamConfig::minf)
+        .def_readwrite("vinf", &bemt::FreestreamConfig::vinf)
         .def_readwrite("altitude", &bemt::FreestreamConfig::altitude)
         .def_readwrite("Omega", &bemt::FreestreamConfig::Omega)
         .def_readwrite("aoa", &bemt::FreestreamConfig::aoa);
@@ -51,9 +52,11 @@ PYBIND11_MODULE(_bemt, m)
     // Driver
     
     py::class_<bemt::Driver>(m, "Driver")
-        .def(
-            py::init<bemt::PolarInterpolator, bemt::Config>()
-        )
-        .def("initialize", &bemt::Driver::initialize)
-        .def("run", &bemt::Driver::run);
+        .def(py::init<bemt::PolarInterpolator, bemt::Config>())
+        .def("run", &bemt::Driver::run)
+        .def("get_thrust", &bemt::Driver::get_thrust)
+        .def("get_torque", &bemt::Driver::get_torque)
+        .def("get_power", &bemt::Driver::get_power)
+        .def("get_dT", &bemt::Driver::get_dT)
+        .def("get_dC", &bemt::Driver::get_dC);
 }

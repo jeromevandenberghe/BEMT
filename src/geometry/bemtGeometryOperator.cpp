@@ -10,7 +10,8 @@ GeometryOperator::GeometryOperator(
     double radius_hub,
     double radius_tip,
     double collective_pitch,
-    size_t n_elements
+    size_t n_elements,
+    size_t n_blades
 )
     : radius_vect(radius_vect),
       chords_vect(chords_vect),
@@ -18,7 +19,8 @@ GeometryOperator::GeometryOperator(
       radius_hub(radius_hub),
       radius_tip(radius_tip),
       collective_pitch(collective_pitch),
-      n_elements(n_elements)
+      n_elements(n_elements),
+      n_blades(n_blades)
 {
 }
 
@@ -32,6 +34,7 @@ Geometry GeometryOperator::compute_geometry() const
     geometry.radius_tip = radius_tip;
     geometry.collective_pitch = collective_pitch;
     geometry.n_elements = n_elements;
+    geometry.n_blades = n_blades;
 
     return geometry;
 }
