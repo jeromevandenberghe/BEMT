@@ -49,7 +49,7 @@ public:
        std::size_t max_iter,
        double tol);
 
-    void solve();
+    void solve(bool verbose = true);
 
     void post();
 

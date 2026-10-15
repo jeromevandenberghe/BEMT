@@ -8,6 +8,7 @@
 #include "bemt/physics/bemtFreestream.h"
 #include "bemt/solver/bemtSolver.h"
 #include "bemt/physics/bemtPolar.h"
+#include "bemt/performance/bemtPerformanceMap.h"
 
 namespace bemt
 {
@@ -20,6 +21,7 @@ public:
     Driver(Config cfg);
     void initialize();
     void run();
+    void run_performance_map();
     
     // Getters
     double get_thrust() const {return _solver.get_thrust();}
@@ -28,6 +30,18 @@ public:
 
     const std::vector<double>& get_dT() const {return _solver.get_dT();}
     const std::vector<double>& get_dC() const {return _solver.get_dC();}
+
+    const std::vector<double>& get_map_vinf() const {return _performance_map.get_vinf();}
+    const std::vector<double>& get_map_Omega() const {return _performance_map.get_Omega();}
+    const std::vector<double>& get_map_collective_pitch() const {return _performance_map.get_collective_pitch();}
+    const std::vector<double>& get_map_altitude() const {return _performance_map.get_altitude();}
+    const std::vector<double>& get_map_thrust() const {return _performance_map.get_thrust();}
+    const std::vector<double>& get_map_torque() const {return _performance_map.get_torque();}
+    const std::vector<double>& get_map_power() const {return _performance_map.get_power();}
+    const std::vector<double>& get_map_J() const {return _performance_map.get_J();}
+    const std::vector<double>& get_map_CT() const {return _performance_map.get_CT();}
+    const std::vector<double>& get_map_CP() const {return _performance_map.get_CP();}
+    const std::vector<double>& get_map_efficiency() const {return _performance_map.get_efficiency();}
 
 
 protected:
@@ -38,6 +52,7 @@ protected:
     Geometry _geometry;
     Polar _polar;
     Solver _solver;
+    PerformanceMap _performance_map;
 
 };
 

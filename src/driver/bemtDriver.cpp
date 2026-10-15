@@ -36,6 +36,13 @@ Driver::Driver(Config cfg)
           _geometry,
           _cfg.solver.max_iter,
           _cfg.solver.tol
+      ),
+      _performance_map(
+          _geometry,
+          _polar,
+          _cfg.solver,
+          _cfg.performance_map,
+          _cfg.freestream.aoa
       )
 {
     initialize();
@@ -49,6 +56,11 @@ void Driver::initialize()
 void Driver::run()
 {
     _solver.solve();
+}
+
+void Driver::run_performance_map()
+{
+    _performance_map.run();
 }
 
 } // namespace bemt

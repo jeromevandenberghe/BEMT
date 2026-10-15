@@ -50,6 +50,15 @@ PYBIND11_MODULE(_bemt, m)
         .def_readwrite("cd_matrix", &bemt::PolarConfig::cd_matrix);
 
 
+    // Performance map configuration
+
+    py::class_<bemt::PerformanceMapConfig>(m, "PerformanceMapConfig")
+        .def(py::init<>())
+        .def_readwrite("vinf_vect", &bemt::PerformanceMapConfig::vinf_vect)
+        .def_readwrite("Omega_vect", &bemt::PerformanceMapConfig::Omega_vect)
+        .def_readwrite("collective_pitch_vect", &bemt::PerformanceMapConfig::collective_pitch_vect)
+        .def_readwrite("altitude_vect", &bemt::PerformanceMapConfig::altitude_vect);
+
     // Global configuration
 
     py::class_<bemt::Config>(m, "Config")
@@ -57,16 +66,29 @@ PYBIND11_MODULE(_bemt, m)
         .def_readwrite("freestream", &bemt::Config::freestream)
         .def_readwrite("geometry", &bemt::Config::geometry)
         .def_readwrite("solver", &bemt::Config::solver)
-        .def_readwrite("polars", &bemt::Config::polars);
+        .def_readwrite("polars", &bemt::Config::polars)
+        .def_readwrite("performance_map", &bemt::Config::performance_map);
 
     // Driver
     
     py::class_<bemt::Driver>(m, "Driver")
         .def(py::init<bemt::Config>())
         .def("run", &bemt::Driver::run)
+        .def("run_performance_map", &bemt::Driver::run_performance_map)
         .def("get_thrust", &bemt::Driver::get_thrust)
         .def("get_torque", &bemt::Driver::get_torque)
         .def("get_power", &bemt::Driver::get_power)
         .def("get_dT", &bemt::Driver::get_dT)
-        .def("get_dC", &bemt::Driver::get_dC);
+        .def("get_dC", &bemt::Driver::get_dC)
+        .def("get_map_vinf", &bemt::Driver::get_map_vinf)
+        .def("get_map_Omega", &bemt::Driver::get_map_Omega)
+        .def("get_map_collective_pitch", &bemt::Driver::get_map_collective_pitch)
+        .def("get_map_altitude", &bemt::Driver::get_map_altitude)
+        .def("get_map_thrust", &bemt::Driver::get_map_thrust)
+        .def("get_map_torque", &bemt::Driver::get_map_torque)
+        .def("get_map_power", &bemt::Driver::get_map_power)
+        .def("get_map_J", &bemt::Driver::get_map_J)
+        .def("get_map_CT", &bemt::Driver::get_map_CT)
+        .def("get_map_CP", &bemt::Driver::get_map_CP)
+        .def("get_map_efficiency", &bemt::Driver::get_map_efficiency);
 }

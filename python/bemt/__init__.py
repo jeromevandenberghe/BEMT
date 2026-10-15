@@ -5,6 +5,7 @@ from ._bemt import (
     FreestreamConfig,
     SolverConfig,
     PolarConfig,
+    PerformanceMapConfig,
 )
 
 from .config_parser import parse_config

@@ -38,7 +38,7 @@ twists_vect = np.deg2rad([
 ])
 
 collective_pitch = 0.0
-n_elements = 200
+n_elements = 40
 
 
 # Mesh generation
@@ -71,6 +71,13 @@ pycfg = {
         "n_blades": n_blades,
     },
 
+    "performance_map": {
+    "vinf_vect": np.linspace(40.0, 200.0, 60).tolist(),
+    "Omega_vect": [2100.0 * 2.0 * np.pi / 60.0],
+    "collective_pitch_vect": np.deg2rad([0.0, 10.0, 20.0, 30.0]).tolist(),
+    "altitude_vect": [0.0],
+},
+
     "polars": {
     "Re_vect": Re_vect.tolist(),
     "alpha_vect": alpha_vect.tolist(),
@@ -100,6 +107,48 @@ cfg = bemt.parse_config(pycfg)
 driver = bemt.Driver(cfg)
 
 driver.run()
+
+
+# Performance map
+
+t1 = time.perf_counter()
+
+driver.run_performance_map()
+
+t2 = time.perf_counter()
+
+print(f"\nPerformance map time: {t2 - t1:.6f} s")
+
+
+# Performance map results
+
+vinf_map = np.asarray(driver.get_map_vinf())
+Omega_map = np.asarray(driver.get_map_Omega())
+pitch_map = np.asarray(driver.get_map_collective_pitch())
+altitude_map = np.asarray(driver.get_map_altitude())
+
+T_map = np.asarray(driver.get_map_thrust())
+Q_map = np.asarray(driver.get_map_torque())
+P_map = np.asarray(driver.get_map_power())
+
+J_map = np.asarray(driver.get_map_J())
+CT_map = np.asarray(driver.get_map_CT())
+CP_map = np.asarray(driver.get_map_CP())
+eta_map = np.asarray(driver.get_map_efficiency())
+
+
+# Performance map summary
+
+n_cases = (
+    len(pycfg["performance_map"]["vinf_vect"]) *
+    len(pycfg["performance_map"]["Omega_vect"]) *
+    len(pycfg["performance_map"]["collective_pitch_vect"]) *
+    len(pycfg["performance_map"]["altitude_vect"])
+)
+
+print(f"\nTotal operating conditions: {n_cases}")
+print(f"Valid operating conditions: {len(T_map)}")
+print(f"Discarded operating conditions: {n_cases - len(T_map)}")
 
 # Reference results from previous BEMT
 
@@ -198,7 +247,7 @@ print(f"Efficiency: {eta:.6f}")
 
 # Radial distributions
 
-dr = (R_tip - R_hub) / n_elements
+dr = (R_tip - R_hub) / (n_elements - 1)
 
 dT_dr = dT / dr
 dP_dr = dP / dr
@@ -210,17 +259,6 @@ r_R = r / R_tip
 
 dT_dr_ref_interp = np.interp(r_R, r_R_ref, dT_dr_ref)
 dP_dr_ref_interp = np.interp(r_R, r_R_ref, dP_dr_ref)
-
-
-# Differences between new and reference BEMT
-
-dT_dr_diff = dT_dr - dT_dr_ref_interp
-dP_dr_diff = dP_dr - dP_dr_ref_interp
-
-# Normalize by the maximum reference value to avoid division by zero near the tip
-
-dT_dr_error = 100.0 * dT_dr_diff / np.max(np.abs(dT_dr_ref))
-dP_dr_error = 100.0 * dP_dr_diff / np.max(np.abs(dP_dr_ref))
 
 
 import matplotlib.pyplot as plt
@@ -251,6 +289,82 @@ plt.plot(r_R_ref, dP_dr_ref, 'k--', linewidth=1.5, label="BEMT reference")
 plt.xlabel("r/R")
 plt.ylabel("dP/dr (W/m)")
 plt.title("Power distribution")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+
+plt.show()
+
+
+
+
+# Performance map plots
+
+plt.figure(figsize=(8, 5))
+
+for pitch in pycfg["performance_map"]["collective_pitch_vect"]:
+
+    mask = np.isclose(pitch_map, pitch)
+
+    J = J_map[mask]
+    eta = eta_map[mask]
+
+    idx = np.argsort(J)
+
+    plt.plot(J[idx], eta[idx], linewidth=2,
+             label=f"Pitch = {np.rad2deg(pitch):.0f} deg")
+
+plt.xlabel("J")
+plt.ylabel("Efficiency")
+plt.title("Propeller efficiency")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+
+
+# Thrust coefficient
+
+plt.figure(figsize=(8, 5))
+
+for pitch in pycfg["performance_map"]["collective_pitch_vect"]:
+
+    mask = np.isclose(pitch_map, pitch)
+
+    J = J_map[mask]
+    CT = CT_map[mask]
+
+    idx = np.argsort(J)
+
+    plt.plot(J[idx], CT[idx], linewidth=2,
+             label=f"Pitch = {np.rad2deg(pitch):.0f} deg")
+
+plt.xlabel("J")
+plt.ylabel("CT")
+plt.title("Thrust coefficient")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+
+
+# Power coefficient
+
+plt.figure(figsize=(8, 5))
+
+for pitch in pycfg["performance_map"]["collective_pitch_vect"]:
+
+    mask = np.isclose(pitch_map, pitch)
+
+    J = J_map[mask]
+    CP = CP_map[mask]
+
+    idx = np.argsort(J)
+
+    plt.plot(J[idx], CP[idx], linewidth=2,
+             label=f"Pitch = {np.rad2deg(pitch):.0f} deg")
+
+plt.xlabel("J")
+plt.ylabel("CP")
+plt.title("Power coefficient")
 plt.legend()
 plt.grid(True)
 plt.tight_layout()

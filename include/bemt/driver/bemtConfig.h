@@ -37,6 +37,14 @@ struct FreestreamConfig
     double aoa = 0.0;
 };
 
+struct PerformanceMapConfig
+{
+    std::vector<double> vinf_vect;
+    std::vector<double> Omega_vect;
+    std::vector<double> collective_pitch_vect;
+    std::vector<double> altitude_vect;
+};
+
 struct SolverConfig
 {
     std::size_t max_iter = 100;
@@ -49,6 +57,7 @@ struct Config
     GeomConfig geometry;
     PolarConfig polars;
     SolverConfig solver;
+    PerformanceMapConfig performance_map;
 };
 
 } // namespace bemt

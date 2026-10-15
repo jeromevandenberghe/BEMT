@@ -9,9 +9,7 @@ def generate_bemt_mesh(radius_vect, chords_vect, twists_vect, n_elements=50, spa
 
     if spacing == 'linear':
 
-        dr = (radius_vect[-1] - radius_vect[0]) / n_elements
-
-        radius_vect_mesh = radius_vect[0] + (np.arange(n_elements) + 0.5) * dr
+        radius_vect_mesh = np.linspace(radius_vect[0], radius_vect[-1], n_elements)
 
         chords_vect_mesh = chords_interp(radius_vect_mesh)
         twists_vect_mesh = twists_interp(radius_vect_mesh)

@@ -26,21 +26,24 @@ Solver::Solver(const Polar& polar,
         throw std::invalid_argument("BEMT Solver: invalid convergence parameters");
 }
 
-void Solver::solve()
+void Solver::solve(bool verbose)
 {
-    std::cout << "BEMT Solver initialized." << std::endl;
-
-    std::cout << "Number of blade elements: "
-              << _geometry.get_n_elements()
-              << std::endl;
-
-    std::cout << "Maximum iterations: "
-              << _max_iter
-              << std::endl;
-
-    std::cout << "Tolerance: "
-              << _tol
-              << std::endl;
+    if (verbose)
+    {
+        std::cout << "BEMT Solver initialized." << std::endl;
+    
+        std::cout << "Number of blade elements: "
+                  << _geometry.get_n_elements()
+                  << std::endl;
+    
+        std::cout << "Maximum iterations: "
+                  << _max_iter
+                  << std::endl;
+    
+        std::cout << "Tolerance: "
+                  << _tol
+                  << std::endl;
+    }
 
     // Geometrical parameters:
     std::size_t n_elements = _geometry.get_n_elements();
@@ -52,7 +55,7 @@ void Solver::solve()
     double radius_hub = _geometry.get_radius_hub();
     double radius_tip = _geometry.get_radius_tip();
 
-    if (n_elements < 1 || n_blades < 1 ||
+    if (n_elements < 2 || n_blades < 1 ||
         radius_vect.size() != n_elements ||
         chords_vect.size() != n_elements ||
         twists_vect.size() != n_elements ||
@@ -60,8 +63,8 @@ void Solver::solve()
         radius_hub < 0.0)
         throw std::runtime_error("BEMT Solver: invalid geometry");
 
-    // Assumption: the elements are equidistant and radius_vect contains their centers
-    double dr = (radius_tip - radius_hub) / static_cast<double>(n_elements);
+    // Assumption: the elements are equidistant
+    double dr = (radius_tip - radius_hub) / static_cast<double>(n_elements - 1);
 
     // Freestream parameters:
     double rho = _freestream.get_density();
@@ -191,9 +194,10 @@ void Solver::solve()
 
         if (va3_residual > _tol || vu2plus_residual > _tol)
         {
-            std::cout << "The BEMT solver did not converge on element "
-                      << i
-                      << std::endl;
+            if (verbose)
+                std::cout << "The BEMT solver did not converge on element "
+                          << i
+                          << std::endl;
 
             throw std::runtime_error("BEMT Solver: maximum iterations reached");
         }
@@ -238,10 +242,10 @@ void Solver::post()
     _thrust = 0.0;
     _torque = 0.0;
 
-    for (std::size_t i = 0; i < dT.size(); i++)
+    for (std::size_t i = 0; i < dT.size() - 1; i++)
     {
-        _thrust += dT[i];
-        _torque += dC[i];
+        _thrust += 0.5 * (dT[i] + dT[i + 1]);
+        _torque += 0.5 * (dC[i] + dC[i + 1]);
     }
 
     _power = _torque * _freestream.get_Omega();

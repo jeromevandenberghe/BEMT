@@ -25,6 +25,8 @@ add_library(bemt_core
     src/physics/bemtPolar.cpp
 
     src/solver/bemtSolver.cpp
+
+    src/performance/bemtPerformanceMap.cpp
 )
 
 target_include_directories(bemt_core
