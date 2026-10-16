@@ -9,6 +9,8 @@
 #include "bemt/solver/bemtSolver.h"
 #include "bemt/physics/bemtPolar.h"
 #include "bemt/performance/bemtPerformanceMap.h"
+#include "bemt/wake/bemtConwayJohnsonWake.h"
+#include "bemt/wake/bemtConwayBemtWake.h"
 
 namespace bemt
 {
@@ -22,6 +24,7 @@ public:
     void initialize();
     void run();
     void run_performance_map();
+    Wake compute_wake(const std::vector<double>& coordinates) const;
     
     // Getters
     double get_thrust() const {return _solver.get_thrust();}
@@ -42,6 +45,8 @@ public:
     const std::vector<double>& get_map_CT() const {return _performance_map.get_CT();}
     const std::vector<double>& get_map_CP() const {return _performance_map.get_CP();}
     const std::vector<double>& get_map_efficiency() const {return _performance_map.get_efficiency();}
+
+    const std::vector<double>& get_va3() const {return _solver.get_va3();}
 
 
 protected:

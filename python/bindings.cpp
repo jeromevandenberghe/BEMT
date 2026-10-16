@@ -59,6 +59,12 @@ PYBIND11_MODULE(_bemt, m)
         .def_readwrite("collective_pitch_vect", &bemt::PerformanceMapConfig::collective_pitch_vect)
         .def_readwrite("altitude_vect", &bemt::PerformanceMapConfig::altitude_vect);
 
+    // Wake configuration
+
+    py::class_<bemt::WakeConfig>(m, "WakeConfig")
+        .def(py::init<>())
+        .def_readwrite("method", &bemt::WakeConfig::method);
+
     // Global configuration
 
     py::class_<bemt::Config>(m, "Config")
@@ -67,7 +73,14 @@ PYBIND11_MODULE(_bemt, m)
         .def_readwrite("geometry", &bemt::Config::geometry)
         .def_readwrite("solver", &bemt::Config::solver)
         .def_readwrite("polars", &bemt::Config::polars)
-        .def_readwrite("performance_map", &bemt::Config::performance_map);
+        .def_readwrite("performance_map", &bemt::Config::performance_map)
+        .def_readwrite("wake", &bemt::Config::wake);
+
+    py::class_<bemt::Wake>(m, "Wake")
+        .def("get_coordinates", &bemt::Wake::get_coordinates)
+        .def("get_axial_velocity", &bemt::Wake::get_axial_velocity)
+        .def("get_radial_velocity", &bemt::Wake::get_radial_velocity)
+        .def("get_tangential_velocity", &bemt::Wake::get_tangential_velocity);
 
     // Driver
     
@@ -75,6 +88,7 @@ PYBIND11_MODULE(_bemt, m)
         .def(py::init<bemt::Config>())
         .def("run", &bemt::Driver::run)
         .def("run_performance_map", &bemt::Driver::run_performance_map)
+        .def("compute_wake", &bemt::Driver::compute_wake)
         .def("get_thrust", &bemt::Driver::get_thrust)
         .def("get_torque", &bemt::Driver::get_torque)
         .def("get_power", &bemt::Driver::get_power)
@@ -90,5 +104,6 @@ PYBIND11_MODULE(_bemt, m)
         .def("get_map_J", &bemt::Driver::get_map_J)
         .def("get_map_CT", &bemt::Driver::get_map_CT)
         .def("get_map_CP", &bemt::Driver::get_map_CP)
-        .def("get_map_efficiency", &bemt::Driver::get_map_efficiency);
+        .def("get_map_efficiency", &bemt::Driver::get_map_efficiency)
+        .def("get_va3", &bemt::Driver::get_va3);
 }

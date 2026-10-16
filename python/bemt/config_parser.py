@@ -25,5 +25,6 @@ def parse_config(pycfg):
     fill_cpp_struct(pycfg.get("geometry", {}), cppcfg.geometry)
     fill_cpp_struct(pycfg.get("polars", {}), cppcfg.polars)
     fill_cpp_struct(pycfg.get("performance_map", {}), cppcfg.performance_map)
+    fill_cpp_struct(pycfg.get("wake", {}), cppcfg.wake)
 
     return cppcfg

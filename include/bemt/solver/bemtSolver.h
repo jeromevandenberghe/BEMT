@@ -36,6 +36,8 @@ protected:
     std::vector<double> dD;
     std::vector<double> dT;
     std::vector<double> dC;
+    std::vector<double> cl_section;
+    std::vector<double> cd_section;
 
     double _thrust;
     double _torque;
@@ -58,6 +60,10 @@ public:
     double get_power() const {return _power;}
     const std::vector<double>& get_dT() const {return dT;}
     const std::vector<double>& get_dC() const {return dC;}
+    const std::vector<double>& get_cl_section() const {return cl_section;}
+    const std::vector<double>& get_cd_section() const {return cd_section;}
+    const std::vector<double>& get_vu2plus() const {return vu2plus;}
+    const std::vector<double>& get_va3() const {return va3;}
 
 private:
 

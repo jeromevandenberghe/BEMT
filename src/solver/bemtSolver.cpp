@@ -94,6 +94,8 @@ void Solver::solve(bool verbose)
     dD.assign(n_elements, 0.0);
     dT.assign(n_elements, 0.0);
     dC.assign(n_elements, 0.0);
+    cl_section.assign(n_elements, 0.0);
+    cd_section.assign(n_elements, 0.0);
 
     _thrust = 0.0;
     _torque = 0.0;
@@ -220,6 +222,9 @@ void Solver::solve(bool verbose)
 
         if (!std::isfinite(cl) || !std::isfinite(cd))
             throw std::runtime_error("BEMT Solver: invalid polar coefficients");
+
+        cl_section[i] = cl;
+        cd_section[i] = cd;
 
         double dynamic_coeff = lift_drag_coeff * w2[i] * w2[i];
 

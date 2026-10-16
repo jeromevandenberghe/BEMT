@@ -1,6 +1,7 @@
 #include "bemt/driver/bemtDriver.h"
 
 #include <utility>
+#include <stdexcept>
 
 namespace bemt
 {
@@ -56,6 +57,28 @@ void Driver::initialize()
 void Driver::run()
 {
     _solver.solve();
+}
+
+Wake Driver::compute_wake(const std::vector<double>& coordinates) const
+{
+    Wake wake(coordinates);
+
+    if (_cfg.wake.method == "ConwayJohnson")
+    {
+        ConwayJohnsonWake model(_solver, _freestream, _geometry);
+        model.compute(wake);
+    }
+    else if (_cfg.wake.method == "ConwayBemt")
+    {
+        ConwayBemtWake model(_solver, _freestream, _geometry);
+        model.compute(wake);
+    }
+    else
+    {
+        throw std::invalid_argument("BEMT Wake: unknown method " + _cfg.wake.method);
+    }
+
+    return wake;
 }
 
 void Driver::run_performance_map()

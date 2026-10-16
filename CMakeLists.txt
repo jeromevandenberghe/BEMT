@@ -26,6 +26,10 @@ add_library(bemt_core
 
     src/solver/bemtSolver.cpp
 
+    src/wake/bemtWake.cpp
+    src/wake/bemtConwayJohnsonWake.cpp
+    src/wake/bemtConwayBemtWake.cpp
+
     src/performance/bemtPerformanceMap.cpp
 )
 

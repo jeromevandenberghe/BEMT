@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <vector>
+#include <string>
 
 namespace bemt
 {
@@ -45,6 +46,11 @@ struct PerformanceMapConfig
     std::vector<double> altitude_vect;
 };
 
+struct WakeConfig
+{
+    std::string method = "ConwayJohnson";
+};
+
 struct SolverConfig
 {
     std::size_t max_iter = 100;
@@ -58,6 +64,7 @@ struct Config
     PolarConfig polars;
     SolverConfig solver;
     PerformanceMapConfig performance_map;
+    WakeConfig wake;
 };
 
 } // namespace bemt
