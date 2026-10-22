@@ -154,6 +154,7 @@ void Solver::solve(bool verbose)
             // Local angle of attack and Reynolds:
             aoa_section[i] = pitch_angle - beta2[i];
             Re_section[i] = reynolds_coeff * w2[i];
+    
 
             // Lift and drag coefficients from the polars, then converted in force contributions:
             auto [cl, cd] = _polar.interpolate(Re_section[i], aoa_section[i]);
@@ -188,8 +189,10 @@ void Solver::solve(bool verbose)
             vu2plus_residual = std::abs(vu2plus_update - vu2plus[i]);
 
             // Update va3 and vu2plus:
-            va3[i] = va3_update;
-            vu2plus[i] = vu2plus_update;
+            const double relaxation = 0.2;
+
+            va3[i] += relaxation * (va3_update - va3[i]);
+            vu2plus[i] += relaxation * (vu2plus_update - vu2plus[i]);
 
             iter++;
         }

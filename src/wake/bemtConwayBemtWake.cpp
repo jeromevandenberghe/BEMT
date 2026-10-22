@@ -60,7 +60,7 @@ void ConwayBemtWake::compute_conway(
     for (std::size_t p = 0; p < coordinates.size() / 3; ++p)
     {
         double x = coordinates[3*p];
-        double r = std::hypot(coordinates[3*p + 1], coordinates[3*p + 2]);
+        double r = std::hypot(coordinates[3*p + 1], coordinates[3*p + 2]); 
 
         double B = R * R - r * r - x * x;
         double Q = std::sqrt(B * B + 4.0 * R * R * x * x);
