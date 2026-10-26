@@ -64,6 +64,10 @@ public:
     const std::vector<double>& get_cd_section() const {return cd_section;}
     const std::vector<double>& get_vu2plus() const {return vu2plus;}
     const std::vector<double>& get_va3() const {return va3;}
+    const std::vector<double>& get_cl() const {return cl_section;}
+    const std::vector<double>& get_cd() const {return cd_section;}
+    const std::vector<double>& get_alpha() const {return aoa_section;}
+    const std::vector<double>& get_Re() const {return Re_section;}
 
 private:
 

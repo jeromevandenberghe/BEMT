@@ -31,6 +31,11 @@ public:
     double get_torque() const {return _solver.get_torque();}
     double get_power() const {return _solver.get_power();}
 
+    const std::vector<double>& get_cl() const {return _solver.get_cl();}
+    const std::vector<double>& get_cd() const {return _solver.get_cd();}
+    const std::vector<double>& get_alpha() const {return _solver.get_alpha();}
+    const std::vector<double>& get_Re() const {return _solver.get_Re();}
+
     const std::vector<double>& get_dT() const {return _solver.get_dT();}
     const std::vector<double>& get_dC() const {return _solver.get_dC();}
 

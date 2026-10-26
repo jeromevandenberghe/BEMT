@@ -105,5 +105,9 @@ PYBIND11_MODULE(_bemt, m)
         .def("get_map_CT", &bemt::Driver::get_map_CT)
         .def("get_map_CP", &bemt::Driver::get_map_CP)
         .def("get_map_efficiency", &bemt::Driver::get_map_efficiency)
-        .def("get_va3", &bemt::Driver::get_va3);
+        .def("get_va3", &bemt::Driver::get_va3)
+        .def("get_cl", &bemt::Driver::get_cl)
+        .def("get_cd", &bemt::Driver::get_cd)
+        .def("get_alpha", &bemt::Driver::get_alpha)
+        .def("get_Re", &bemt::Driver::get_Re);
 }
