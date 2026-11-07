@@ -15,15 +15,16 @@ Driver::Driver(Config cfg)
         _cfg.freestream.Omega
     ),
       _geom_oper(
-          _cfg.geometry.radius_vect,
-          _cfg.geometry.chords_vect,
-          _cfg.geometry.twists_vect,
-          _cfg.geometry.radius_hub,
-          _cfg.geometry.radius_tip,
-          _cfg.geometry.collective_pitch,
-          _cfg.geometry.n_elements,
-          _cfg.geometry.n_blades
-      ),
+        _cfg.geometry.radius_vect,
+        _cfg.geometry.chords_vect,
+        _cfg.geometry.twists_vect,
+        _cfg.geometry.radius_hub,
+        _cfg.geometry.radius_tip,
+        _cfg.geometry.collective_pitch,
+        _cfg.geometry.airfoil_thickness_ratio,
+        _cfg.geometry.n_elements,
+        _cfg.geometry.n_blades
+    ),
       _geometry(),
       _polar(
           _cfg.polars.Re_vect,

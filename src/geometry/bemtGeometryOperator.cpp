@@ -10,6 +10,7 @@ GeometryOperator::GeometryOperator(
     double radius_hub,
     double radius_tip,
     double collective_pitch,
+    double airfoil_thickness_ratio,
     size_t n_elements,
     size_t n_blades
 )
@@ -19,6 +20,7 @@ GeometryOperator::GeometryOperator(
       radius_hub(radius_hub),
       radius_tip(radius_tip),
       collective_pitch(collective_pitch),
+      airfoil_thickness_ratio(airfoil_thickness_ratio),
       n_elements(n_elements),
       n_blades(n_blades)
 {
@@ -33,6 +35,7 @@ Geometry GeometryOperator::compute_geometry() const
     geometry.radius_hub = radius_hub;
     geometry.radius_tip = radius_tip;
     geometry.collective_pitch = collective_pitch;
+    geometry.airfoil_thickness_ratio = airfoil_thickness_ratio;
     geometry.n_elements = n_elements;
     geometry.n_blades = n_blades;
 

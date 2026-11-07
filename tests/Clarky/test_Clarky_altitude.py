@@ -8,7 +8,7 @@ import bemt
 from clarkypolarsRe import clarkypolarsRe
 
 
-altitudes = np.array([0.0, 1000.0, 2000.0, 3000.0, 5000.0, 10000.0])
+altitudes = np.array([0.0, 1000.0, 2000.0, 3000.0, 5000.0, 10000.0, 12000.0])
 etas = np.zeros_like(altitudes)
 
 for i in range(len(altitudes)):
@@ -73,6 +73,7 @@ for i in range(len(altitudes)):
             "radius_hub": R_hub,
             "radius_tip": R_tip,
             "collective_pitch": collective_pitch,
+            "airfoil_thickness_ratio": 0.12,
             "n_elements": n_elements,
             "n_blades": n_blades,
         },
@@ -94,7 +95,8 @@ for i in range(len(altitudes)):
         "freestream": {
             "vinf": 45.0,
             "altitude": altitudes[i],
-            "Omega": 2100.0 * 2.0 * np.pi / 60.0,
+            # "Omega": 2100.0 * 2.0 * np.pi / 60.0,
+            "Omega": 3100.0 * 2.0 * np.pi / 60.0,
             "aoa": 0.0,
         },
 

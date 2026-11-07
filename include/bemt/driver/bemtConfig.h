@@ -17,6 +17,7 @@ struct GeomConfig
     double radius_hub = 0.0;
     double radius_tip = 0.0;
     double collective_pitch = 0.0;
+    double airfoil_thickness_ratio = 0.12;
 
     std::size_t n_elements = 50;
     std::size_t n_blades = 2;

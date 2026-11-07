@@ -21,6 +21,7 @@ PYBIND11_MODULE(_bemt, m)
         .def_readwrite("radius_hub", &bemt::GeomConfig::radius_hub)
         .def_readwrite("radius_tip", &bemt::GeomConfig::radius_tip)
         .def_readwrite("collective_pitch", &bemt::GeomConfig::collective_pitch)
+        .def_readwrite("airfoil_thickness_ratio", &bemt::GeomConfig::airfoil_thickness_ratio)
         .def_readwrite("n_elements", &bemt::GeomConfig::n_elements)
         .def_readwrite("n_blades", &bemt::GeomConfig::n_blades);
 

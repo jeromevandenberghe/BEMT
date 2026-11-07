@@ -55,6 +55,7 @@ void Solver::solve(bool verbose)
     double collective_pitch = _geometry.get_collective_pitch();
     double radius_hub = _geometry.get_radius_hub();
     double radius_tip = _geometry.get_radius_tip();
+    double thickness_ratio = _geometry.get_airfoil_thickness_ratio();
 
     if (n_elements < 2 || n_blades < 1 ||
         radius_vect.size() != n_elements ||
@@ -64,6 +65,9 @@ void Solver::solve(bool verbose)
         radius_hub < 0.0)
         throw std::runtime_error("BEMT Solver: invalid geometry");
 
+    if (!(thickness_ratio > 0.0) || !(thickness_ratio < 1.0) || !std::isfinite(thickness_ratio))
+        throw std::runtime_error("BEMT Solver: invalid airfoil thickness ratio");
+
     // Assumption: the elements are equidistant
     double dr = (radius_tip - radius_hub) / static_cast<double>(n_elements - 1);
 
@@ -72,6 +76,7 @@ void Solver::solve(bool verbose)
     double mu = _freestream.get_dynamic_viscosity();
     double vinf = _freestream.get_vinf();
     double Omega = _freestream.get_Omega();
+    double a_sound = _freestream.get_speed_of_sound();
 
     if (!(rho > 0.0) || !(mu > 0.0) ||
         !std::isfinite(rho) || !std::isfinite(mu) ||
@@ -160,16 +165,37 @@ void Solver::solve(bool verbose)
             double f = 0.5 * n_blades_double * (radius_tip - radius) / (radius * sin_phi);
             double F = std::max(2.0 / pi * std::acos(std::exp(-f)), 0.001);
 
-            // Local angle of attack and Reynolds:
+            // Local angle of attack, Reynolds and Mach:
             aoa_section[i] = pitch_angle - beta2[i];
             Re_section[i] = reynolds_coeff * w2[i];
-    
 
-            // Lift and drag coefficients from the polars, then converted in force contributions:
+            // ************************************
+            double Mach = w2[i] / a_sound;
+
+            // Lift and drag coefficients from incompressible polars:
             auto [cl, cd] = _polar.interpolate(Re_section[i], aoa_section[i]);
 
-            if (!std::isfinite(cl) || !std::isfinite(cd))
-                throw std::runtime_error("BEMT Solver: invalid polar coefficients");
+            // // Subsonic compressibility correction:
+            // REF: Kapania et al. (2018), Multidisciplinary Design Optimization and Cruise Mach Number Study of Truss-Braced Wing Aircraft, NASA/CR-2018-219836, page 20, Equations (5)–(7).
+            if (Mach < 1.0)
+            {
+                double beta = std::sqrt(1.0 - Mach * Mach);
+                cl /= beta;
+            }
+            else {
+                throw std::runtime_error("BEMT Solver: sonic limit reached. The bemt cannot give an output");
+            }
+
+            // Drag divergence correction:
+            double kappa = 0.87; // Conventional airfoil assumption. 0.95 if supercritical
+            // kappa = 0.95;
+            double M_DD = kappa - thickness_ratio - std::abs(cl) / 10.0;
+            double M_crit = M_DD - 0.1077;
+
+            if (Mach > M_crit)
+                cd += 20.0 * std::pow(Mach - M_crit, 4.0);
+            
+            // *********************************
 
             double dynamic_coeff = lift_drag_coeff * w2[i] * w2[i];
 
@@ -239,11 +265,28 @@ void Solver::solve(bool verbose)
 
         aoa_section[i] = pitch_angle - beta2[i];
         Re_section[i] = reynolds_coeff * w2[i];
+        double Mach = w2[i] / a_sound;
 
         auto [cl, cd] = _polar.interpolate(Re_section[i], aoa_section[i]);
 
         if (!std::isfinite(cl) || !std::isfinite(cd))
             throw std::runtime_error("BEMT Solver: invalid polar coefficients");
+
+        // Subsonic compressibility correction:
+        if (Mach >= 1.0 || !std::isfinite(Mach))
+            throw std::runtime_error("BEMT Solver: invalid Mach number");
+
+        double beta = std::sqrt(1.0 - Mach * Mach);
+        cl /= beta;
+
+        // Drag divergence correction:
+        double kappa = 0.87;
+        // kappa = 0.95;
+        double M_DD = kappa - thickness_ratio - std::abs(cl) / 10.0;
+        double M_crit = M_DD - 0.1077;
+
+        if (Mach > M_crit)
+            cd += 20.0 * std::pow(Mach - M_crit, 4.0);
 
         cl_section[i] = cl;
         cd_section[i] = cd;
