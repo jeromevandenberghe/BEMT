@@ -4,6 +4,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+#include <algorithm>
 
 namespace bemt
 {
@@ -148,8 +149,16 @@ void Solver::solve(bool verbose)
                 throw std::runtime_error("BEMT Solver: invalid mass flow at element " + std::to_string(i));
 
             // Velocity magnitude from the relative flow velocities:
-            w2[i] = sqrt(wa2[i] * wa2[i] + wu2[i] * wu2[i]);
-            beta2[i] = atan2(wu2[i], wa2[i]);
+            w2[i] = std::hypot(wa2[i], wu2[i]);
+            beta2[i] = std::atan2(wu2[i], wa2[i]);
+
+            if (!(w2[i] > 0.0) || !std::isfinite(w2[i]))
+                throw std::runtime_error("BEMT Solver: invalid relative velocity");
+
+            // Prandtl tip-loss factor:
+            double sin_phi = std::max(std::abs(wa2[i]) / w2[i], 1e-8);
+            double f = 0.5 * n_blades_double * (radius_tip - radius) / (radius * sin_phi);
+            double F = std::max(2.0 / pi * std::acos(std::exp(-f)), 0.001);
 
             // Local angle of attack and Reynolds:
             aoa_section[i] = pitch_angle - beta2[i];
@@ -178,8 +187,8 @@ void Solver::solve(bool verbose)
             double dFu = dC[i] / radius;
 
             // Absolute velocity components update:
-            va3_update = vinf + dFa / dm_dot[i];
-            vu2plus_update = dFu / dm_dot[i];
+            va3_update = vinf + dFa / (F * dm_dot[i]);
+            vu2plus_update = dFu / (F * dm_dot[i]);
 
             if (!std::isfinite(va3_update) || !std::isfinite(vu2plus_update))
                 throw std::runtime_error("BEMT Solver: invalid velocity update at element " + std::to_string(i) + " iteration " + std::to_string(iter));
@@ -214,9 +223,19 @@ void Solver::solve(bool verbose)
         wu2[i] = vu2[i] - Omega_r;
 
         dm_dot[i] = mass_flow_coeff_i * va2[i];
-
+        
+        // Relative velocity magnitude:
         w2[i] = sqrt(wa2[i] * wa2[i] + wu2[i] * wu2[i]);
         beta2[i] = atan2(wu2[i], wa2[i]);
+
+        if (!(w2[i] > 0.0) || !std::isfinite(w2[i]))
+            throw std::runtime_error("BEMT Solver: invalid relative velocity");
+
+        // Prandtl tip-loss factor:
+        double sin_phi = std::max(std::abs(wa2[i]) / w2[i], 1e-8);
+        double f = 0.5 * n_blades_double * (radius_tip - radius) / (radius * sin_phi);
+        double F = std::max(2.0 / pi * std::acos(std::exp(-f)), 0.001);
+
 
         aoa_section[i] = pitch_angle - beta2[i];
         Re_section[i] = reynolds_coeff * w2[i];

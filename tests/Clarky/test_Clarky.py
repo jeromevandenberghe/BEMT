@@ -38,7 +38,7 @@ twists_vect = np.deg2rad([
 ])
 
 collective_pitch = 0.0
-n_elements = 40
+n_elements = 400
 
 
 # Mesh generation
