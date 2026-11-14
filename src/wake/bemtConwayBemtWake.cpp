@@ -49,7 +49,8 @@ void ConwayBemtWake::compute_conway(
     double thrust = _solver.get_thrust();
     double R = _geometry.get_radius_tip();
     double rho = _freestream.get_density();
-    double vinf = _freestream.get_vinf();
+    // double vinf = _freestream.get_vinf();
+    double vinf = _freestream.get_vinf_axial();
 
     if (!(R > 0.0) || !(rho > 0.0) || thrust < 0.0)
         throw std::runtime_error("BEMT Conway: invalid thrust or geometry");

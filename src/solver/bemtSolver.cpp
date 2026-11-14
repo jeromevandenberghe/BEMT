@@ -74,8 +74,10 @@ void Solver::solve(bool verbose)
     // Freestream parameters:
     double rho = _freestream.get_density();
     double mu = _freestream.get_dynamic_viscosity();
-    double vinf = _freestream.get_vinf();
+    // double vinf = _freestream.get_vinf();
+    double vinf = _freestream.get_vinf_axial();
     double Omega = _freestream.get_Omega();
+    double vinf_transverse = _freestream.get_vinf_transverse();
     double a_sound = _freestream.get_speed_of_sound();
 
     if (!(rho > 0.0) || !(mu > 0.0) ||
@@ -109,6 +111,8 @@ void Solver::solve(bool verbose)
 
     // Constant parameters:
     const double pi = 3.141592653589793;
+    const std::size_t n_azimuth = 72;
+    const double dpsi = 2.0 * pi / static_cast<double>(n_azimuth);
     const double rho_mu = rho / mu;
     const double half_rho_dr = 0.5 * rho * dr;
     const double mass_flow_coeff = 2.0 * pi * dr * rho;
@@ -169,7 +173,6 @@ void Solver::solve(bool verbose)
             aoa_section[i] = pitch_angle - beta2[i];
             Re_section[i] = reynolds_coeff * w2[i];
 
-            // ************************************
             double Mach = w2[i] / a_sound;
 
             // Lift and drag coefficients from incompressible polars:
@@ -180,7 +183,7 @@ void Solver::solve(bool verbose)
             if (Mach < 1.0)
             {
                 double beta = std::sqrt(1.0 - Mach * Mach);
-                cl /= beta;
+                // cl /= beta;
             }
             else {
                 throw std::runtime_error("BEMT Solver: sonic limit reached. The bemt cannot give an output");
@@ -195,7 +198,6 @@ void Solver::solve(bool verbose)
             if (Mach > M_crit)
                 cd += 20.0 * std::pow(Mach - M_crit, 4.0);
             
-            // *********************************
 
             double dynamic_coeff = lift_drag_coeff * w2[i] * w2[i];
 
@@ -277,7 +279,7 @@ void Solver::solve(bool verbose)
             throw std::runtime_error("BEMT Solver: invalid Mach number");
 
         double beta = std::sqrt(1.0 - Mach * Mach);
-        cl /= beta;
+        // cl /= beta;
 
         // Drag divergence correction:
         double kappa = 0.87;

@@ -42,6 +42,8 @@ public:
     // Getters
     double get_vinf() const {return vinf;}
     double get_AoA() const {return aoa;}
+    double get_vinf_axial() const {return vinf * std::cos(aoa);}
+    double get_vinf_transverse() const {return vinf * std::sin(aoa);}
     double get_Omega() const {return Omega;}
     double get_speed_of_sound() const {return _ainf;}
     double get_density() const {return _rhoinf;}
