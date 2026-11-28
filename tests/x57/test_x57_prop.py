@@ -34,7 +34,7 @@ pycfg = {
     "geometry": {
         "radius_vect": r.tolist(), "chords_vect": chord.tolist(), "twists_vect": twist.tolist(),
         "radius_hub": R_hub, "radius_tip": R_tip, "collective_pitch": collective_pitch,
-        "n_elements": n_elements, "n_blades": n_blades,
+        "n_elements": n_elements, "n_blades": n_blades, "airfoil_thickness_ratio": 0.1302,
     },
     "performance_map": {
         "vinf_vect": [vinf], "Omega_vect": [omega],
