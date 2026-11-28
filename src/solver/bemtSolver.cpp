@@ -191,7 +191,7 @@ void Solver::solve(bool verbose)
             if (Mach < 1.0)
             {
                 double beta = std::sqrt(1.0 - Mach * Mach);
-                // cl /= beta;
+                cl /= beta;
             }
             else {
                 throw std::runtime_error("BEMT Solver: sonic limit reached. The bemt cannot give an output");
@@ -287,7 +287,7 @@ void Solver::solve(bool verbose)
             throw std::runtime_error("BEMT Solver: invalid Mach number");
 
         double beta = std::sqrt(1.0 - Mach * Mach);
-        // cl /= beta;
+        cl /= beta;
 
         // Drag divergence correction:
         double kappa = 0.87;
