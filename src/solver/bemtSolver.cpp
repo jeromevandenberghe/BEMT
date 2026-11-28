@@ -1,3 +1,12 @@
+// This file aims at solving the blade element momentum theory on propellers to evaluate their 
+// performance. Corrections for the Prandtl tip losses and the compressibility effects are implemented.
+
+// References:
+// - Hillewaert, K. (2025). Aerospace Propulsion - Theory.Course AERO0014, University of Liege, academic year 2024-2025.Chapter 2: Propeller Engines.
+// - KAPANIA, Rakesh K., SCHETZ, Joseph A., MALLIK, Wrik, et al. Multidisciplinary design optimization 
+// and cruise mach number study of truss-braced wing aircraft. 2018.
+
+
 #include "bemt/solver/bemtSolver.h"
 
 #include <iostream>
@@ -179,7 +188,6 @@ void Solver::solve(bool verbose)
             auto [cl, cd] = _polar.interpolate(Re_section[i], aoa_section[i]);
 
             // // Subsonic compressibility correction:
-            // REF: Kapania et al. (2018), Multidisciplinary Design Optimization and Cruise Mach Number Study of Truss-Braced Wing Aircraft, NASA/CR-2018-219836, page 20, Equations (5)–(7).
             if (Mach < 1.0)
             {
                 double beta = std::sqrt(1.0 - Mach * Mach);
@@ -283,7 +291,7 @@ void Solver::solve(bool verbose)
 
         // Drag divergence correction:
         double kappa = 0.87;
-        // kappa = 0.95;
+        // kappa = 0.95 for supercritical airfoils;
         double M_DD = kappa - thickness_ratio - std::abs(cl) / 10.0;
         double M_crit = M_DD - 0.1077;
 

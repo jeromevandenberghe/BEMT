@@ -1,3 +1,14 @@
+// This file aims at evaluating the velocity field in the propeller wake. 
+// The model is based on the Conway Actuator Disk model. 
+// References:
+
+// -John T Conway. Analytical solutions for the actuator disk with variable radial distribution of load. Journal
+// of Fluid Mechanics, 297:327–355, 1995.
+
+// -RESENDE, Gustavo Jorge, MALATESTA, Vinicius, SAVIO, Eng Marcos César, et al. Study of effects on the
+// wing’s aerodynamic characteristics due to distributed propulsion over wingspan. International Council of the Aeronautical Sciences, 2022.
+
+
 #include "bemt/wake/bemtConwayBemtWake.h"
 
 #include <algorithm>
